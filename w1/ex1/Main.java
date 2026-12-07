@@ -13,6 +13,6 @@ public class Main {
     }
 
     static int ticksToNextTurn(int ticks, int perTurn) {
-        return ticks % perTurn;
+        return perTurn - ticks % perTurn;
     }
 }
