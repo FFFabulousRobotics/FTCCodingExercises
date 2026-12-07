@@ -1,11 +1,5 @@
 apply plugin: 'java'
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-
 // Each exercise has its own default-package Main. Compile them separately.
 def exerciseJars = []
 def exerciseSets = exerciseNames.collect { exerciseName ->
@@ -16,11 +10,23 @@ def exerciseSets = exerciseNames.collect { exerciseName ->
         }
         resources.setSrcDirs([])
     }
+    dependencies.add(exerciseSourceSet.implementationConfigurationName, project(':simulator'))
+    def exerciseRuntime = configurations.getByName(exerciseSourceSet.runtimeClasspathConfigurationName)
+
     def exerciseJar = tasks.register("${exerciseName}Jar", Jar) {
         group = 'build'
         description = "Build an executable JAR for ${project.name}/${exerciseName}."
         archiveFileName = "${exerciseName}.jar"
         from exerciseSourceSet.output
+        // MiniOJ runs each exercise directly with java -jar.
+        dependsOn exerciseRuntime
+        from({
+            exerciseRuntime.files.collect { dependency ->
+                dependency.isDirectory() ? dependency : zipTree(dependency)
+            }
+        }) {
+            exclude 'META-INF/MANIFEST.MF'
+        }
         manifest {
             attributes 'Main-Class': 'Main'
         }
@@ -32,9 +38,7 @@ def exerciseSets = exerciseNames.collect { exerciseName ->
         dependsOn exerciseJar
         classpath = files(exerciseJar.flatMap { it.archiveFile })
         mainClass = 'Main'
-        javaLauncher = javaToolchains.launcherFor {
-            languageVersion = JavaLanguageVersion.of(21)
-        }
+        javaLauncher = javaToolchains.launcherFor(java.toolchain)
         standardInput = System.in
         maxHeapSize = '64m'
         systemProperty 'file.encoding', 'UTF-8'
@@ -43,8 +47,6 @@ def exerciseSets = exerciseNames.collect { exerciseName ->
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release = 21
     options.compilerArgs.add('-proc:none')
 }
 

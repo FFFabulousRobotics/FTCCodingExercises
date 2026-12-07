@@ -2,6 +2,24 @@ plugins {
     id 'base'
 }
 
+def targetJavaRelease = 21
+def toolchainJavaVersion = Math.max(targetJavaRelease, Runtime.version().feature())
+
+subprojects {
+    plugins.withId('java') {
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(toolchainJavaVersion)
+            }
+        }
+
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+            options.release = targetJavaRelease
+        }
+    }
+}
+
 tasks.named('assemble') {
     dependsOn subprojects.collect { "${it.path}:assemble" }
 }

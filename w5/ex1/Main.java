@@ -1,37 +1,81 @@
-class SaltBottle {
-    private int fizz;
-    private static int towels = 3;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import ftcsim.SimRobot;
+import java.util.Locale;
+import java.util.Scanner;
 
-    public SaltBottle(int fizz) {
-        // 在这里补全
+@Autonomous(name = "Training Encoder Drive")
+class DriveAuto extends LinearOpMode {
+    private final int leftTicks;
+    private final int rightTicks;
+    private final double power;
+    private final int timeoutMs;
+    volatile String result;
+
+    DriveAuto(int leftTicks, int rightTicks, double power, int timeoutMs) {
+        this.leftTicks = leftTicks;
+        this.rightTicks = rightTicks;
+        this.power = power;
+        this.timeoutMs = timeoutMs;
     }
-    public void shake(int power) {
-        // 在这里补全
+
+    @Override
+    public void runOpMode() {
+        DcMotor left = hardwareMap.get(DcMotor.class, "left_drive");
+        DcMotor right = hardwareMap.get(DcMotor.class, "right_drive");
+        waitForStart();
+        if (isStopRequested()) {
+            result = "STOPPED";
+            return;
+        }
+        try {
+            left.setTargetPosition(left.getCurrentPosition() + leftTicks);
+            right.setTargetPosition(right.getCurrentPosition() + rightTicks);
+            left.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            right.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            ElapsedTime timer = new ElapsedTime();
+            left.setPower(power);
+            right.setPower(power);
+            result = awaitTarget(left, right, timer);
+        } finally {
+            left.setPower(0.0);
+            right.setPower(0.0);
+        }
     }
-    public void calm() {
-        // 在这里补全
-    }
-    public void show() {
-        // 在这里补全
+
+    String awaitTarget(DcMotor left, DcMotor right, ElapsedTime timer) {
+        throw new UnsupportedOperationException("TODO: awaitTarget");
     }
 }
 
-// 提供的输入驱动：保留 Main，在上方完成作答类。
 public class Main {
     public static void main(String[] args) {
-        java.util.Scanner sc = new java.util.Scanner(System.in);
-        java.util.Map<Integer, SaltBottle> objects = new java.util.HashMap<>();
-        int q = sc.nextInt();
-        for (int i = 0; i < q; i++) {
-            String command = sc.next();
-            int id = sc.nextInt();
-            switch (command) {
-                case "new": objects.put(id, new SaltBottle(sc.nextInt())); break;
-                case "shake": objects.get(id).shake(sc.nextInt()); break;
-                case "calm": objects.get(id).calm(); break;
-                case "show": objects.get(id).show(); break;
-                default: throw new IllegalArgumentException("Unknown command: " + command);
+        Scanner input = new Scanner(System.in).useLocale(Locale.ROOT);
+        DriveAuto opMode = new DriveAuto(input.nextInt(), input.nextInt(),
+                input.nextDouble(), input.nextInt());
+        int stopAfterSteps = input.nextInt();
+
+        SimRobot robot = new SimRobot(opMode, false);
+        DcMotor left = robot.addMotor("left_drive");
+        DcMotor right = robot.addMotor("right_drive");
+        try {
+            robot.init();
+            robot.start();
+            int steps = 0;
+            while (opMode.result == null && (stopAfterSteps < 0 || steps < stopAfterSteps)) {
+                // 3000 ms 对应 150 步，另留一轮读取最终状态。
+                if (steps >= 152) {
+                    throw new IllegalStateException("Autonomous did not report a result.");
+                }
+                robot.step();
+                steps++;
             }
+        } finally {
+            robot.stop();
         }
+        System.out.printf(Locale.ROOT, "%s %d %d%n", opMode.result,
+                left.getCurrentPosition(), right.getCurrentPosition());
     }
 }

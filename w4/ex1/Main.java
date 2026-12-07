@@ -1,37 +1,50 @@
-class Soda {
-    private int hp;
-    private static int potions = 2;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
+import ftcsim.SimRobot;
+import java.util.Locale;
+import java.util.Scanner;
 
-    public Soda(int hp) {
-        // 补全构造方法
+class Intake {
+    private DcMotor motor;
+    private DigitalChannel beam;
+
+    Intake(DcMotor motor, DigitalChannel beam) {
+        throw new UnsupportedOperationException("TODO: configure Intake");
     }
-    public void hurt(int damage) {
-        // 补全扣血逻辑
+
+    void update(boolean enabled, boolean collect, boolean eject) {
+        throw new UnsupportedOperationException("TODO: update");
     }
-    public void heal() {
-        // 补全治疗逻辑
-    }
-    public void show() {
-        // 补全输出逻辑
+
+    static int intakeCommand(boolean enabled, boolean collect, boolean eject, boolean blocked) {
+        // 在这里复用第 2 周的方法。
+        throw new UnsupportedOperationException("TODO: intakeCommand");
     }
 }
 
-// 提供的输入驱动：保留 Main，在上方完成作答类。
 public class Main {
     public static void main(String[] args) {
-        java.util.Scanner sc = new java.util.Scanner(System.in);
-        java.util.Map<Integer, Soda> objects = new java.util.HashMap<>();
-        int q = sc.nextInt();
-        for (int i = 0; i < q; i++) {
-            String command = sc.next();
-            int id = sc.nextInt();
-            switch (command) {
-                case "new": objects.put(id, new Soda(sc.nextInt())); break;
-                case "hurt": objects.get(id).hurt(sc.nextInt()); break;
-                case "heal": objects.get(id).heal(); break;
-                case "show": objects.get(id).show(); break;
-                default: throw new IllegalArgumentException("Unknown command: " + command);
-            }
+        Scanner input = new Scanner(System.in);
+        int frames = input.nextInt();
+        OpMode opMode = new OpMode() {
+            @Override public void init() {}
+            @Override public void loop() {}
+        };
+        SimRobot robot = new SimRobot(opMode);
+        DcMotor motor = opMode.hardwareMap.get(DcMotor.class, "intake");
+        DigitalChannel beam = opMode.hardwareMap.get(DigitalChannel.class, "beamBreak");
+        // 从非输入模式开始，检查构造方法是否配置了传感器。
+        beam.setMode(DigitalChannel.Mode.OUTPUT);
+        Intake intake = new Intake(motor, beam);
+        for (int i = 0; i < frames; i++) {
+            boolean enabled = input.nextBoolean();
+            boolean collect = input.nextBoolean();
+            boolean eject = input.nextBoolean();
+            robot.setDigitalInput("beamBreak", input.nextBoolean());
+            intake.update(enabled, collect, eject);
+            double power = motor.getPower();
+            System.out.printf(Locale.ROOT, "%.2f%n", power == 0.0 ? 0.0 : power);
         }
     }
 }

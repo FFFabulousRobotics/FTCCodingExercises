@@ -1,0 +1,8 @@
+status: READY
+power: -0.25
+encoder: 0
+power: 0.25
+encoder: -25
+power: 0.00
+encoder: 0
+FINAL 0

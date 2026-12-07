@@ -1,2 +1,2 @@
-ext.exerciseNames = ['ex1']
+ext.exerciseNames = ['ex1', 'ex2']
 apply from: rootProject.file('gradle/exercises.gradle')

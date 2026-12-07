@@ -1,44 +1,47 @@
-# FTC Coding Exercises
+# FFFabulous Robotics FTC 编程练习
 
-FFFabulous Robotics 的 Java 基础练习。
+欢迎来到 FFFabulous Robotics（FTC 19726）的 Java 与机器人编程练习仓库。本仓库按课程讲义（`w0` 到 `w5`）组织题目，每节线下课仍为 40 分钟。
 
-## 开始练习
+题目编号采用 `wN/exM` 格式，其中 `wN` 代表讲义编号，`exM` 代表该讲义内的第几道练习，不再与课堂周次一一相等。一份讲义通常覆盖 1 到 4 周的课堂内容，点击下方讲义目录即可查看每道题对应的课堂周次。
 
-1. Fork 本仓库，将自己的 fork clone 到本地，新建分支。
-2. 进入对应周目录，阅读 README，再补全题目目录中 `Main.java` 的作答代码。类名与文件名保持不变，不添加 package 声明。
-3. 在仓库根目录编译全部练习，再运行所选题目，例如对 w2/ex1 运行样例 1：
+## 讲义目录
 
-   ```sh
-   ./gradlew build
-   ./gradlew --quiet --console=plain :w2:runEx1 < w2/ex1/samples/1.in
-   ```
+| 讲义 | 主题 | 对应课堂周次 | 练习数量 |
+| --- | --- | --- | --- |
+| [讲义 0](w0/README.md) | 课前环境准备 | 第 0 周 | 1 |
+| [讲义 1](w1/README.md) | Java 基础 | 第 1–4 周 | 4 |
+| [讲义 2](w2/README.md) | 机器人对象 | 第 5–6 周 | 2 |
+| [讲义 3](w3/README.md) | 第一个 OpMode | 第 7–8 周 | 2 |
+| [讲义 4](w4/README.md) | TeleOp 手动控制 | 第 9–12 周 | 4 |
+| [讲义 5](w5/README.md) | Autonomous 自动阶段 | 第 13–16 周 | 4 |
 
-   Windows 可在 Git Bash 中运行以上命令，或在命令提示符中将 `./gradlew` 替换为 `gradlew.bat`。首次运行会下载 Gradle 9.1.0；编译使用本机安装的 JDK 21。无需全局安装 Gradle。
+第 6 讲义为 Git 使用参考，保存在 [Real-Courses](https://github.com/FFFabulousRobotics/Real-Courses)（本地同级目录为 `../Real-Courses`），本仓库不设对应编程练习或 Gradle 模块。根目录 Gradle 工程包含 `w0` 至 `w5` 以及 [simulator](simulator/README.md)，讲师指南见 [docs/instructor-reference.md](docs/instructor-reference.md)。
 
-   也可以直接运行 Java 工具：
+## 做题与提交流程
 
-   ```sh
-   javac --release 21 -encoding UTF-8 w1/ex1/Main.java
-   java -cp w1/ex1 Main < w1/ex1/samples/1.in
-   ```
+先 Fork 本仓库到个人账号并克隆到本地，确认本地已安装 JDK 21 或 25（项目使用 Gradle Wrapper 9.1.0，无需单独安装 Gradle）。进入对应讲义的题目目录（例如 `w1/ex2/`），阅读 `README.md` 了解题意、输入输出格式和课堂验收，并在默认包（无 `package` 声明）下的 `Main.java` 中编写代码。
 
-4. 对照 `samples/1.out` 检查输出，将代码 commit 并 push，向 **FFFabulousRobotics/FTCCodingExercises** 创建 PR。
-5. 在 PR 评论中输入 `@minioj-bot run w1/ex1`，替换为本题编号。修改代码并 push 后，再评论即可重新评测。每次评论只运行一题。
+每次只修改对应题目的 `Main.java`，不要改动评测脚本、构建配置或公开样例。
 
-## Gradle 模块
+## 本地运行与评测
 
-根项目包含 `w0` 到 `w6` 七个模块。可使用 Gradle 编译 exercises。
+下面以 `w1/ex2` 为例演示常用命令。在 macOS 或 Linux 终端中，可以使用 Gradle 直接运行并输入公开样例进行对比。
 
-在下面的解释中，`i` `j` 和 `k` 都是数字：
+```bash
+./gradlew --quiet --console=plain :w1:runEx2 < w1/ex2/samples/1.in
+```
 
-| 命令                                           | 作用                         |
-|------------------------------------------------|------------------------------|
-| `./gradlew projects`                           | 查看所有模块                 |
-| `./gradlew build`                              | 编译全部题目                 |
-| `./gradlew :wi:build`                          | 编译 Week `i`                |
-| `./gradlew :wi:exjClasses`                     | 只编译 `wi/exj`              |
-| `./gradlew :wi:exjJar`                         | 构建 `wi/build/libs/exj.jar` |
-| `./gradlew --quiet --console=plain :wi:runExj` | 运行 `wi/exj`                |
+在 Windows 命令提示符（CMD）中请将 `./gradlew` 替换为 `gradlew.bat`。若使用 PowerShell，建议通过 CMD 执行重定向命令，或者先打包成 JAR 再运行。
 
-运行时可用 `< wi/exj/samples/k.in` 提供样例 `k` 的输入，输出与对应 `.out` 文件比较。
-也可以在构建后运行 `java -jar wi/build/libs/exj.jar < wi/exj/samples/k.in`。
+你也可以将题目打包为独立 JAR 文件后测试运行。
+
+```bash
+./gradlew :w1:ex2Jar
+java -jar w1/build/libs/ex2.jar < w1/ex2/samples/1.in
+```
+
+将结果与同目录下的公开输出样例对比无误后，提交代码并发起 Pull Request。在 PR 评论区回复以下指令即可触发离线 JSON 评测，每次评论请只包含一个题目 ID。
+
+```text
+@minioj-bot run w1/ex2
+```
