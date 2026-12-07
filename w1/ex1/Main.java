@@ -9,10 +9,10 @@ public class Main {
     }
 
     static int wholeTurns(int ticks, int perTurn) {
-        throw new UnsupportedOperationException("TODO: wholeTurns");
+        return ticks / perTurn;
     }
 
     static int ticksToNextTurn(int ticks, int perTurn) {
-        throw new UnsupportedOperationException("TODO: ticksToNextTurn");
+        return ticks % perTurn;
     }
 }
